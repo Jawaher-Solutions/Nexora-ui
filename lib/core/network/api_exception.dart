@@ -1,0 +1,10 @@
+/// Exception thrown for API errors.
+class ApiException implements Exception {
+  const ApiException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => 'ApiException: $message (Status Code: $statusCode)';
+}

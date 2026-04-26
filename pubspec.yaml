@@ -1,0 +1,97 @@
+name: nexora_app
+description: Nexora - Social Video Platform by Jawaher Solutions
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management — providers written manually (no code gen needed)
+  flutter_riverpod: ^2.5.1
+
+  # Navigation
+  go_router: ^13.2.0
+
+  # HTTP Client — repositories written manually (no Retrofit code gen)
+  dio: ^5.4.3+1
+
+  # Secure Storage
+  flutter_secure_storage: ^9.2.2
+
+  # Video
+  video_player: ^2.8.6
+  camera: ^0.11.0+2
+
+  # Media
+  image_picker: ^1.1.2
+  cached_network_image: ^3.3.1
+
+  # Pagination
+  infinite_scroll_pagination: ^4.0.0
+
+  # Firebase / Push
+  firebase_core: ^3.3.0
+  firebase_messaging: ^15.1.0
+  flutter_local_notifications: ^17.2.2
+
+  # Crypto / E2EE
+  cryptography: ^2.7.0
+
+  # Local DB
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Code Gen Models (freezed annotations used at runtime)
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # i18n
+  intl: ^0.19.0
+
+  # Permissions
+  permission_handler: ^11.3.1
+
+  # Network
+  connectivity_plus: ^6.0.3
+
+  # Env
+  flutter_dotenv: ^5.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Code Generation (freezed + json only — no retrofit/riverpod gen)
+  build_runner: ^2.4.9
+  freezed: ^2.5.2
+  json_serializable: ^6.8.0
+
+  # Testing
+  mockito: ^5.4.4
+  integration_test:
+    sdk: flutter
+
+  # Lint
+  very_good_analysis: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # - assets/images/
+    - assets/env/.env
+
+  # fonts:
+  #   - family: Inter
+  #     fonts:
+  #       - asset: assets/fonts/Inter-Regular.ttf
+  #       - asset: assets/fonts/Inter-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Inter-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Inter-Bold.ttf
+  #         weight: 700

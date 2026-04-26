@@ -1,0 +1,17 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          build_extensions:
+            ".dart": ".freezed.dart"
+      json_serializable:
+        options:
+          explicit_to_json: true
+          field_rename: snake
+      retrofit_generator:
+        options:
+          auto_cast_response: true
+      riverpod_generator:
+        options:
+          riverpod_version: "2"

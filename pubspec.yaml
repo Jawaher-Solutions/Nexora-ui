@@ -60,6 +60,7 @@ dependencies:
 
   # Env
   flutter_dotenv: ^5.1.0
+  cryptography_flutter: ^2.3.4
 
 dev_dependencies:
   flutter_test:

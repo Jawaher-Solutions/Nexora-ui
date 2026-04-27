@@ -1,8 +1,10 @@
 /// Form field validators — match backend Zod schemas exactly.
 class Validators {
   static String? validateEmail(String? value) {
-    if (value == null || value.isEmpty) return 'Email is required';
-    if (!RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+    if (value == null || value.trim().isEmpty) return 'Email is required';
+    final email = value.trim();
+    // Mirrors backend z.string().email() behavior
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$').hasMatch(email)) {
       return 'Enter a valid email address';
     }
     return null;

@@ -25,13 +25,28 @@ final _shellNavigatorSearchKey = GlobalKey<NavigatorState>(debugLabel: 'search')
 final _shellNavigatorAlertsKey = GlobalKey<NavigatorState>(debugLabel: 'alerts');
 final _shellNavigatorProfileKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
 
+class _GoRouterRefreshNotifier extends ChangeNotifier {
+  _GoRouterRefreshNotifier(Ref ref) {
+    _subscription = ref.listen(authNotifierProvider, (_, __) => notifyListeners());
+  }
+  late final ProviderSubscription _subscription;
+  
+  @override
+  void dispose() {
+    _subscription.close();
+    super.dispose();
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authNotifierProvider);
+  final refreshNotifier = _GoRouterRefreshNotifier(ref);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final authState = ref.read(authNotifierProvider);
       if (authState.isLoading) return null;
 
       final isAuth = authState.value != null;

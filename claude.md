@@ -12,7 +12,7 @@ This file maintains the state of the project so that work can be resumed instant
 - **State Management:** Riverpod 2.x (`AsyncNotifier` for complex state, `Provider` for DI).
 - **Navigation:** `go_router` (`^13.x`). `routerProvider` in `core/router/router.dart` handles auth redirection and uses `StatefulShellRoute` for bottom navigation.
 - **Network:** `dio` with custom `JwtInterceptor` that automatically refreshes tokens on 401 errors. `ApiClient` handles all endpoints manually (no code gen).
-- **Models:** Built using `freezed` and `json_serializable`. Command `flutter pub run build_runner build --delete-conflicting-outputs` is required after model changes.
+- **Models:** Built using `freezed` and `json_serializable`. Command `dart run build_runner build --delete-conflicting-outputs` is required after model changes.
 - **Storage:** `flutter_secure_storage` for tokens & private keys, `hive` for E2EE session keys and caching.
 
 ## 🔑 Available Providers (`core/providers/providers.dart`)

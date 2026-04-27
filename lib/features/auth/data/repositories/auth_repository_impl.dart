@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:nexora_app/core/network/api_client.dart';
 import 'package:nexora_app/core/network/api_exception.dart';
+import 'package:nexora_app/core/config/constants.dart';
 import 'package:nexora_app/core/storage/secure_storage.dart';
 import 'package:nexora_app/features/auth/data/models/auth_response.dart';
 import 'package:nexora_app/features/auth/data/models/user_model.dart';
@@ -80,8 +81,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout(String refreshToken) async {
     try {
       await _apiClient.logout(refreshToken);
-    } on DioException {
-      // Always clear local storage even if API call fails
+    } catch (e) {
+      // Swallowing errors to ensure local logout completes
     } finally {
       await _secureStorage.deleteAll();
     }
@@ -99,9 +100,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   Future<void> _saveTokens(String accessToken, String refreshToken) async {
-    await Future.wait([
-      _secureStorage.write(key: 'access_token', value: accessToken),
-      _secureStorage.write(key: 'refresh_token', value: refreshToken),
-    ]);
+    await _secureStorage.write(key: AppConstants.accessTokenKey, value: accessToken);
+    await _secureStorage.write(key: AppConstants.refreshTokenKey, value: refreshToken);
   }
 }

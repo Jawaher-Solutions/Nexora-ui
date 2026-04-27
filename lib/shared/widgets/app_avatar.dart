@@ -13,8 +13,8 @@ class AppAvatar extends StatelessWidget {
   final double radius;
 
   String get _initials {
-    if (username.isEmpty) return '?';
-    return username.substring(0, 1).toUpperCase();
+    if (username.trim().isEmpty) return '?';
+    return username.trim().characters.first.toUpperCase();
   }
 
   @override

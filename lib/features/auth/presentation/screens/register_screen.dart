@@ -21,6 +21,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(() {
+      if (_confirmPasswordController.text.isNotEmpty) {
+        _formKey.currentState?.validate();
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -34,6 +45,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     
+    setState(() => _submitting = true);
     try {
       await ref.read(authNotifierProvider.notifier).register(
             username: _usernameController.text.trim(),
@@ -48,13 +60,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         final msg = e is ApiException ? e.message : 'Registration failed';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       }
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authNotifierProvider);
-    final isLoading = authState.isLoading;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Create Account')),
@@ -66,7 +80,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (isLoading) ...[
+                if (_submitting) ...[
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
                   const Text(
@@ -128,7 +142,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   obscureText: _obscureConfirm,
                   textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
+                  onFieldSubmitted: (_) { if (!_submitting) _submit(); },
                   validator: (val) {
                     if (val != _passwordController.text) {
                       return 'Passwords do not match';
@@ -138,12 +152,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(height: 32),
                 FilledButton(
-                  onPressed: isLoading ? null : _submit,
+                  onPressed: _submitting ? null : _submit,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: isLoading
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  child: _submitting
+                      ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onPrimary, strokeWidth: 2))
                       : const Text('Sign Up', style: TextStyle(fontSize: 16)),
                 ),
               ],

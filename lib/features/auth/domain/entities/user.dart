@@ -49,10 +49,31 @@ class User {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is User && runtimeType == other.runtimeType && id == other.id;
+      identical(this, other) ||
+      other is User &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          username == other.username &&
+          email == other.email &&
+          role == other.role &&
+          avatarUrl == other.avatarUrl &&
+          bio == other.bio &&
+          followersCount == other.followersCount &&
+          followingCount == other.followingCount &&
+          videosCount == other.videosCount;
 
   @override
-  int get hashCode => id.hashCode;
+  int get hashCode => Object.hash(
+        id,
+        username,
+        email,
+        role,
+        avatarUrl,
+        bio,
+        followersCount,
+        followingCount,
+        videosCount,
+      );
 
   @override
   String toString() => 'User(id: $id, username: $username, email: $email)';

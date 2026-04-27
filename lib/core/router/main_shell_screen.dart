@@ -7,15 +7,17 @@ class MainShellScreen extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  static const _uploadBarIndex = 2;
+
   void _onTap(BuildContext context, int index) {
-    if (index == 2) {
+    if (index == _uploadBarIndex) {
       // Upload is a full-screen route, not a tab
       context.push(AppRoutes.upload);
       return;
     }
 
-    // Adjust index because Upload is at 2 but doesn't have a branch
-    final branchIndex = index > 2 ? index - 1 : index;
+    // Adjust index because Upload is at _uploadBarIndex but doesn't have a branch
+    final branchIndex = index > _uploadBarIndex ? index - 1 : index;
     navigationShell.goBranch(
       branchIndex,
       initialLocation: branchIndex == navigationShell.currentIndex,
@@ -26,7 +28,7 @@ class MainShellScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Current index in the BottomNavigationBar needs to account for the center + button
     int currentIndex = navigationShell.currentIndex;
-    if (currentIndex >= 2) currentIndex += 1;
+    if (currentIndex >= _uploadBarIndex) currentIndex += 1;
 
     return Scaffold(
       body: navigationShell,

@@ -12,8 +12,8 @@ class AuthNotifier extends AsyncNotifier<User?> {
 
   @override
   Future<User?> build() async {
-    _repository = ref.watch(authRepositoryProvider);
-    _e2eeService = ref.watch(e2eeServiceProvider);
+    _repository = ref.read(authRepositoryProvider);
+    _e2eeService = ref.read(e2eeServiceProvider);
     return _checkSession();
   }
 
@@ -22,10 +22,13 @@ class AuthNotifier extends AsyncNotifier<User?> {
       final token = await ref.read(secureStorageProvider).read(key: 'access_token');
       if (token == null) return null;
       return await _repository.getMe();
-    } catch (_) {
-      // If /me fails or tokens are invalid, clear everything
-      await ref.read(secureStorageProvider).deleteAll();
-      return null;
+    } catch (e) {
+      if (e.toString().contains('401') || e.toString().contains('Unauthorized')) {
+        await ref.read(secureStorageProvider).delete(key: 'access_token');
+        await ref.read(secureStorageProvider).delete(key: 'refresh_token');
+        return null;
+      }
+      rethrow;
     }
   }
 
@@ -47,14 +50,9 @@ class AuthNotifier extends AsyncNotifier<User?> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      // 1. Generate keys
+      // 1. Generate keys in memory
       final identityPair = await _e2eeService.generateKeyPair();
-      await _e2eeService.saveIdentityKeyPair(identityPair);
-
-      final identityPubKeyBytes = await _e2eeService.getIdentityPublicKeyBytes();
-      if (identityPubKeyBytes == null) {
-        throw Exception('Failed to get public key bytes');
-      }
+      final identityPubKeyBytes = await identityPair.extractPublicKey().then((p) => p.bytes);
 
       // 2. Register with Identity Public Key
       final result = await _repository.register(
@@ -64,11 +62,10 @@ class AuthNotifier extends AsyncNotifier<User?> {
         publicKey: base64Encode(identityPubKeyBytes),
       );
 
-      // 3. Generate and upload pre-keys
-      // In a real flow, you would call backend endpoints here to upload:
-      // - Signed Pre-Key
-      // - 10 One-Time Pre-Keys
-      // But for this phase, we just generate them.
+      // 3. Save keys only after successful registration
+      await _e2eeService.saveIdentityKeyPair(identityPair);
+
+      // 4. Generate and upload pre-keys
       await _e2eeService.generateSignedPreKey();
       await _e2eeService.generateOneTimePreKeys(10);
 
@@ -88,7 +85,8 @@ class AuthNotifier extends AsyncNotifier<User?> {
         await _repository.logout(refreshToken);
       }
     } finally {
-      await ref.read(secureStorageProvider).deleteAll();
+      await ref.read(secureStorageProvider).delete(key: 'access_token');
+      await ref.read(secureStorageProvider).delete(key: 'refresh_token');
       state = const AsyncValue.data(null);
     }
   }

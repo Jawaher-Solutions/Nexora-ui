@@ -29,7 +29,7 @@
 
 ---
 
-## Phase 2 — Network Layer (Dio + Retrofit + JWT)
+## Phase 2 — Network Layer (Dio + JWT)
 
 **Goal:** All API communication infrastructure ready before any feature code.
 
@@ -41,13 +41,13 @@
    - On 401: calls refresh endpoint → saves new tokens → retries original request
    - On refresh failure: clears secure storage → redirects to `/login`
    - Certificate pinning via `SecurityContext` + `IOHttpClientAdapter`
-3. Create `core/network/api_client.dart` — Retrofit abstract class with ALL endpoints:
+3. Create `core/network/api_client.dart` — Manual Dio-based API client with ALL endpoints:
    - Auth: `register`, `login`, `refresh`, `logout`, `me`
    - Videos: `requestUpload`, `confirmUpload`, `getFeed`, `like`, `dislike`, `share`, `flag`, `delete`
    - Social: `follow`, `unfollow`, `getComments`, `postComment`, `postReply`, `getNotifications`
    - Messages: `sendMessage`, `getConversations`, `getConversation`, `lookupPublicKey`
    - E2EE: `uploadIdentityKey`, `uploadSignedPreKey`, `uploadPreKeys`, `getPreKeyBundle`, `rotateSignedPreKey`, `getKeyStatus`
-4. Run `flutter pub run build_runner build` to generate Retrofit client
+4. Run `dart run build_runner build` to generate models (if any)
 
 ### Validation
 - Build runner produces no errors
@@ -310,7 +310,7 @@
 **Goal:** 80%+ test coverage.
 
 ### Steps
-1. Run `flutter pub run build_runner build` to generate mockito mocks
+1. Run `dart run build_runner build` to generate mocks/models
 2. Write unit tests (`test/`):
    - `validators_test.dart` — email, password, username edge cases
    - `user_model_test.dart` — `fromJson` valid + invalid

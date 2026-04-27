@@ -15,11 +15,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Give it a brief delay for splash logo
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.wait([
+      Future.delayed(const Duration(seconds: 2)),
+      ref.read(authNotifierProvider.future).catchError((_) => null),
+    ]).then((results) {
       if (!mounted) return;
-      // Reading auth state checks secure storage via AuthNotifier.build()
-      final user = ref.read(currentUserProvider);
+      final user = results[1]; // The resolved user from authNotifierProvider
       if (user != null) {
         context.go(AppRoutes.feed);
       } else {

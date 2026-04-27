@@ -18,7 +18,8 @@ class E2eeService {
   static const _signedPrePublicKey = 'e2ee_signed_pre_public_key';
   static const _signedPrePrivateKey = 'e2ee_signed_pre_private_key';
   static const _oneTimePreKeysPrefix = 'e2ee_otk_';
-  static const _oneTimePreKeyCount = 'e2ee_otk_count';
+  static const _oneTimePreKeysIndexList = 'e2ee_otk_indices';
+  static const _oneTimePreKeysCounter = 'e2ee_otk_counter';
 
   final _x25519 = X25519();
 
@@ -96,12 +97,20 @@ class E2eeService {
   /// Generates [count] one-time pre-keys and stores them.
   Future<List<List<int>>> generateOneTimePreKeys(int count) async {
     final publicKeysList = <List<int>>[];
+    
+    final counterStr = await _storage.read(key: _oneTimePreKeysCounter);
+    int currentCounter = int.tryParse(counterStr ?? '0') ?? 0;
+    
+    final indexListStr = await _storage.read(key: _oneTimePreKeysIndexList);
+    List<int> activeIndices = indexListStr?.split(',').where((e) => e.isNotEmpty).map((e) => int.parse(e)).toList() ?? [];
 
     for (var i = 0; i < count; i++) {
       final pair = await _x25519.newKeyPair();
       final publicKey = await pair.extractPublicKey();
       final privateBytes = await pair.extractPrivateKeyBytes();
-      final index = DateTime.now().millisecondsSinceEpoch + i;
+      
+      final index = currentCounter++;
+      activeIndices.add(index);
 
       await Future.wait([
         _storage.write(
@@ -114,15 +123,34 @@ class E2eeService {
       publicKeysList.add(publicKey.bytes);
     }
 
-    await _storage.write(
-        key: _oneTimePreKeyCount, value: count.toString());
+    await Future.wait([
+      _storage.write(key: _oneTimePreKeysCounter, value: currentCounter.toString()),
+      _storage.write(key: _oneTimePreKeysIndexList, value: activeIndices.join(',')),
+    ]);
+    
     return publicKeysList;
+  }
+
+  /// Consumes a one-time pre-key.
+  Future<void> consumeOneTimePreKey(int index) async {
+    final indexListStr = await _storage.read(key: _oneTimePreKeysIndexList);
+    if (indexListStr != null) {
+      final activeIndices = indexListStr.split(',').where((e) => e.isNotEmpty).map((e) => int.parse(e)).toList();
+      if (activeIndices.remove(index)) {
+        await _storage.write(key: _oneTimePreKeysIndexList, value: activeIndices.join(','));
+      }
+    }
+    await Future.wait([
+      _storage.delete(key: '${_oneTimePreKeysPrefix}pub_$index'),
+      _storage.delete(key: '${_oneTimePreKeysPrefix}prv_$index'),
+    ]);
   }
 
   /// Returns remaining one-time pre-key count (approximation from storage).
   Future<int> getPreKeyCount() async {
-    final val = await _storage.read(key: _oneTimePreKeyCount);
-    return int.tryParse(val ?? '0') ?? 0;
+    final indexListStr = await _storage.read(key: _oneTimePreKeysIndexList);
+    if (indexListStr == null || indexListStr.isEmpty) return 0;
+    return indexListStr.split(',').where((e) => e.isNotEmpty).length;
   }
 
   // ── Session (Stubs — completed in Phase 10) ──────────────────────────────────
@@ -144,8 +172,8 @@ class E2eeService {
 
   // ── Session Box (Hive) ───────────────────────────────────────────────────────
 
-  void saveSessionKey(String recipientId, String base64Key) {
-    HiveStorage.sessionBox.put(recipientId, base64Key);
+  Future<void> saveSessionKey(String recipientId, String base64Key) {
+    return HiveStorage.sessionBox.put(recipientId, base64Key);
   }
 
   String? loadSessionKey(String recipientId) {

@@ -13,10 +13,20 @@ class AppTheme {
       ),
       useMaterial3: true,
       fontFamily: AppTextStyles.fontFamily,
+      textTheme: const TextTheme(
+        displayLarge: AppTextStyles.h1,
+        displayMedium: AppTextStyles.h2,
+        displaySmall: AppTextStyles.h3,
+        bodyLarge: AppTextStyles.bodyLarge,
+        bodyMedium: AppTextStyles.bodyMedium,
+        bodySmall: AppTextStyles.bodySmall,
+        labelLarge: AppTextStyles.button,
+        labelMedium: AppTextStyles.label,
+      ),
       scaffoldBackgroundColor: AppColors.backgroundLight,
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surfaceLight,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
@@ -34,6 +44,16 @@ class AppTheme {
       ),
       useMaterial3: true,
       fontFamily: AppTextStyles.fontFamily,
+      textTheme: const TextTheme(
+        displayLarge: AppTextStyles.h1,
+        displayMedium: AppTextStyles.h2,
+        displaySmall: AppTextStyles.h3,
+        bodyLarge: AppTextStyles.bodyLarge,
+        bodyMedium: AppTextStyles.bodyMedium,
+        bodySmall: AppTextStyles.bodySmall,
+        labelLarge: AppTextStyles.button,
+        labelMedium: AppTextStyles.label,
+      ),
       scaffoldBackgroundColor: AppColors.backgroundDark,
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
